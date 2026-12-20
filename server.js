@@ -29,7 +29,7 @@ wss.on("connection", ws => {
             ws.id = msg.id;
         }
         if (!ws.id) return;
-        if (msg.type == "create") {
+        if (msg.type === "create") {
             try {
                 let room = {};
                 room.state = "lobby";
@@ -42,15 +42,34 @@ wss.on("connection", ws => {
                 send(ws,{result:"Failed to create your room: "+err.message});
             }
         }
-        if (msg.type=="join") {
+        if (msg.type==="join") {
             if (Object.hasOwn(rooms, msg.id)) {
+                if (ws.id === rooms[msg.id].host) {
+                    rooms[msg.id].host = ws;
+                }
                 rooms[msg.id].players.set(ws, msg.username);
                 broadcast({type:"join", username:msg.username}, rooms[msg.id].players.keys());
             }
         }
-        if (msg.type == "start") {
-            if (ws == rooms[msg.id].host) {
+        if (msg.type === "start") {
+            if (ws === rooms[msg.id].host) {
                 rooms[msg.id].state = "started";
+            }
+        }
+        if (msg.type === "leave") {
+            if (Object.hasOwn(rooms, msg.id)) {
+                broadcast({type:"leave", username:rooms[msg.id].players.get(ws)}, rooms[msg.id].players.keys()); // So people cant send fake leave messages.
+                rooms[msg.id].players.delete(ws);
+            }
+        }
+    });
+    ws.on("close", () => {
+        for (const room of rooms) {
+            if (ws === room.host) {
+                room.host = ws.id;
+            }
+            if (ws in room.keys()) {
+                room.delete(ws);
             }
         }
     });
