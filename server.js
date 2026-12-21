@@ -1,8 +1,11 @@
 const express = require('express');
 const app = express();
+const sets = {"1": [{q:"TEST", a: {"TEST 1":false,"TEST 2":true}, p: 30}]}
 const {WebSocketServer, WebSocket} = require("ws");
 const server = app.listen(process.env.PORT || 3000);
 const wss = new WebSocketServer({    server,path:"/ws"    });
+const ANSWER_TIME_MS = 60000;
+const BROADCAST_MS = 5000
 let rooms = {};
 function send(ws, payload) {
     ws.send(JSON.stringify(payload));
@@ -36,6 +39,7 @@ wss.on("connection", ws => {
                 room.players = new Map();
                 room.players.set(ws, msg.username)
                 room.host = ws;
+                room.set_id = msg.set_id;
                 rooms[generate_id(rooms)] = room;
                 send(ws,{result:"Succesfully created your room."});
             } catch (err) {
@@ -53,7 +57,26 @@ wss.on("connection", ws => {
         }
         if (msg.type === "start") {
             if (ws === rooms[msg.id].host) {
+                let q_id = -1; // Not the best fix but I am too lazy.
                 rooms[msg.id].state = "started";
+                rooms[msg.id].scores = new Map();
+                rooms[msg.id].tempanswers=  new Map();
+                const update = () => {
+                    rooms[msg.id].state = "broadcast";
+                    broadcast({type:"scores", scores: rooms[msg.id].scores}, rooms[msg.id].players.keys());
+                    q_id+=1;
+                    setTimeout(()=>{
+                        if (q_id >= sets[rooms[msg.id].set_id].length) {
+                            rooms[msg.id].state = "finished";
+                            return;
+                        }
+                        rooms[msg.id].state = "started";
+                        const q = sets[rooms[msg.id].set_id][q_id];
+                        broadcast({type:"question", question:{q: q.q,a: Object.keys(q.a),p: q.p}}, rooms[msg.id].players.keys());
+                        setTimeout(update, ANSWER_TIME_MS);
+                    }, BROADCAST_MS);
+                }
+                update();
             }
         }
         if (msg.type === "leave") {
@@ -62,14 +85,17 @@ wss.on("connection", ws => {
                 rooms[msg.id].players.delete(ws);
             }
         }
+        if (msg.type === "answer") {
+            rooms[msg.id].tempanswers.set(ws, msg.answer);
+        }
     });
     ws.on("close", () => {
-        for (const room of rooms) {
+        for (const room of Object.values(rooms)) {
             if (ws === room.host) {
                 room.host = ws.id;
             }
-            if (ws in room.keys()) {
-                room.delete(ws);
+            if (room.players.has(ws)) {
+                room.players.delete(ws);
             }
         }
     });
