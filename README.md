@@ -44,7 +44,8 @@ When the game starts, it sets needed metadata such as scores and begins the main
 Leave and answer logic are simple too.
 Every set is stored as an array of questions, each formatted:
 
-```{
+```
+{
  q: "The actual question?",
  a: {
   "incorrect answer":false,
@@ -52,4 +53,4 @@ Every set is stored as an array of questions, each formatted:
    "other incorrect answer": false
    },
  p: 50
-}```
+}
