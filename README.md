@@ -1,6 +1,6 @@
 # A Quiz App
 
-This is my new quiz app built entirely from scratch. This version will be much better than the vipecoded [Knowledge Arena](https://github.com/catlovergg1234/knowledge-arena) as it implements:
+This is my new quiz app built entirely from scratch. This version will be much better than the vibecoded [Knowledge Arena](https://github.com/catlovergg1234/knowledge-arena) as it implements:
  - Usernames
  - More than 4 people joining
  - Rejoining after a game ends
@@ -35,13 +35,21 @@ But if you can, go ahead I guess.
 
 ### For Cool Programmers Who Want To Dig Up The Source Code(or coder wannabes that want to know)
 
-When you first open the website, it automatically creates a client id stored in localStorage. Then the client ids itself by sending its id.
+When you first open the website, it automatically creates a client id stored in localStorage. Then the client identifies itself by sending its id.
 If somehow this process fails the server will ignore any request you send and you effectively have to set your own id. 
 When the game is created, the server sets metadata such as the game state, the host, the players etc. and generates the id.
-When someone joins, it checks if it is the host rejoining and gives back priviliges if so. Then it stores it inside room.players.
+When someone joins, it checks if it is the host rejoining and gives back privileges if so. Then it stores it inside room.players.
 After that it notifies everyone with a broadcast.
 When the game starts, it sets needed metadata such as scores and begins the main loop of waiting for answers, calculating scores and broadcasting scores until the game ends.
 Leave and answer logic are simple too.
 Every set is stored as an array of questions, each formatted:
 
-`{q: "The actual question?", a: {"incorrect answer":false, "correct answer: true, "other incorrect answer": false}, p: 50`
+```{
+ q: "The actual question?",
+ a: {
+  "incorrect answer":false,
+  "correct answer: true,
+   "other incorrect answer": false
+   },
+ p: 50
+}```
