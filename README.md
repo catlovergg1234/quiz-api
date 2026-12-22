@@ -17,7 +17,7 @@ Don't configure a build command because Render automatically installs dependenci
 You can join with the join button which was pretty obvious I guess? Well this part is mostly for people with zero UI navigation skills anyway.
 You can also join with the link {...your domain name...}/?roomId=YOUR_ROOM_ID. If you want to leave and don't plan on coming back, click the leave button.
 If you want to leave for a short period of time, just close the tab but don't click leave. I added this feature so crashes or reloads don't make the game feel unfair.
-But since the server can't exactly detect if you reloaded or crashed or you just left. 
+But since the server can't exactly detect if you reloaded or crashed or you just left, I just decided to keep it like that. 
 #### VERY IMPORTANT
 If you close the tab the game **will not pause until you come back.** Your ghost that never gets deleted gets 0 points in every question until you come back.
 ### Sets
