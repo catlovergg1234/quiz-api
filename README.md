@@ -14,6 +14,6 @@ Don't configure a build command because Render automatically installs dependenci
 ## CUSTOMIZATION
 
 No environment variables are needed but if you want to change the time the program waits at certain points, change ANSWER_TIME_MS for the time it waits for answers and BROADCAST_MS for the time it waits between quesitons.
-### !! DO NOT FORGET !!
+#### !! DO NOT FORGET !!
 If you set these variables, make sure they are in milliseconds, not seconds because I personally don't think i can answer any question in 60 milliseconds.
 But if you can, go ahead I guess.
