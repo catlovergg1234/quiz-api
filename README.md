@@ -31,7 +31,9 @@ No environment variables are needed but if you want to change the time the progr
 If you set these variables, make sure they are in milliseconds, not seconds because I personally don't think I can answer any question in 60 milliseconds.
 But if you can, go ahead I guess.
 
+## Possible Bugs
 
+- It is possible that score calculation might get confused if you leave without using the leave button because both of your connections will be able to submit an answer.
 
 ### For Cool Programmers Who Want To Dig Up The Source Code(or coder wannabes that want to know)
 
