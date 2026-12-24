@@ -51,7 +51,7 @@ Every set is stored as an array of questions, each formatted:
  q: "The actual question?",
  a: {
   "incorrect answer":false,
-  "correct answer: true,
+  "correct answer": true,
    "other incorrect answer": false
    },
  p: 50
