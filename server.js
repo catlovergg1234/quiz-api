@@ -3,11 +3,13 @@ const path = require("path");
 const app = express();
 const sets = {"1": [{q:"TEST", a: {"TEST 1":false,"TEST 2":true}, p: 30}]}
 const {WebSocketServer, WebSocket} = require("ws");
-const ROOT = 
+const ROOT = path.join(__dirname, "public");
 
 app.get("/", (req, res) => {
     if (req.query.roomId) {
-        
+        res.send(path.join(ROOT, "game.html"));
+    } else {
+        res.send(path.join(ROOT, "index.html"));
     }
 });
 
