@@ -1,11 +1,20 @@
 const express = require('express');
+const path = require("path");
 const app = express();
 const sets = {"1": [{q:"TEST", a: {"TEST 1":false,"TEST 2":true}, p: 30}]}
 const {WebSocketServer, WebSocket} = require("ws");
+const ROOT = 
+
+app.get("/", (req, res) => {
+    if (req.query.roomId) {
+        
+    }
+});
+
 const server = app.listen(process.env.PORT || 3000);
 const wss = new WebSocketServer({    server,path:"/ws"    });
-const ANSWER_TIME_MS = 60000;
-const BROADCAST_MS = 5000
+const ANSWER_TIME_MS = process.env.ANSWER_TIME_MS || 60000;
+const BROADCAST_MS = process.env.BROADCAST_MS || 5000;
 let rooms = {};
 function send(ws, payload) {
     ws.send(JSON.stringify(payload));
@@ -22,7 +31,7 @@ function broadcast(payload, group=null) {
 }
 function generate_id(not_in) {
     let attempt = Math.floor(Math.random()*900000) + 100000;
-    while (attempt in not_in) attempt = Math.floor(Math.random()*900000) + 100000;
+    while (Object.hasOwn(not_in, attempt)) attempt = Math.floor(Math.random()*900000) + 100000;
     return attempt
 }
 wss.on("connection", ws => {
@@ -40,12 +49,14 @@ wss.on("connection", ws => {
                 room.players.set(ws, msg.username)
                 room.host = ws;
                 room.set_id = msg.set_id;
-                rooms[generate_id(rooms)] = room;
-                send(ws,{result:"Succesfully created your room."});
+                const id = generate_id(rooms);
+                rooms[id] = room;
+                send(ws,{result:"success", id});
             } catch (err) {
-                send(ws,{result:"Failed to create your room: "+err.message});
+                send(ws,{result:"failed", msg: err.message});
             }
         }
+        if (!rooms[msg.id]) return;
         if (msg.type==="join") {
             if (Object.hasOwn(rooms, msg.id)) {
                 if (ws.id === rooms[msg.id].host) {
@@ -56,6 +67,7 @@ wss.on("connection", ws => {
             }
         }
         if (msg.type === "start") {
+            if (rooms[msg.id].state!=="lobby") return;
             if (ws === rooms[msg.id].host) {
                 let q_id = -1; // Not the best fix but I am too lazy.
                 rooms[msg.id].state = "started";
@@ -63,7 +75,18 @@ wss.on("connection", ws => {
                 rooms[msg.id].tempanswers=  new Map();
                 const update = () => {
                     rooms[msg.id].state = "broadcast";
-                    broadcast({type:"scores", scores: rooms[msg.id].scores}, rooms[msg.id].players.keys());
+                    const room = rooms[msg.id];
+                    if (q_id >= 0) {
+                        const q = sets[room.set_id][q_id];
+                        for (const [s, answer] of room.tempanswers) {
+                            room.scores.set(s.id,
+                                (room.scores.get(s.id) ?? 0) +
+                                (q.a[answer] === true ? q.p : 0)
+                            );
+                        }
+                        room.tempanswers.clear();
+                    }
+                    broadcast({type:"scores", scores: Object.fromEntries(rooms[msg.id].scores)}, rooms[msg.id].players.keys());
                     q_id+=1;
                     setTimeout(()=>{
                         if (q_id >= sets[rooms[msg.id].set_id].length) {
@@ -86,7 +109,9 @@ wss.on("connection", ws => {
             }
         }
         if (msg.type === "answer") {
-            rooms[msg.id].tempanswers.set(ws, msg.answer);
+            if (rooms[msg.id].state === "started") {
+                rooms[msg.id].tempanswers.set(ws, msg.answer);
+            }
         }
     });
     ws.on("close", () => {
