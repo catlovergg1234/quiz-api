@@ -6,29 +6,27 @@
         <title>Quiz App</title>
     </head>
     <body>
-        <h1>Quiz App</h1>
-        <p>Multiplayer Quiz Rooms</p>
-        <button id="create">Create room</button>
-        <div id="join">
-            <input type="text" id="text">
-            <button id="join-btn">Join</button>
-        </div>
+        <main>
+            <h1>Quiz App</h1>
+            <p>Multiplayer Quiz Rooms</p>
+            <button id="create">Create room</button>
+            <div id="join">
+                <input type="text" id="text">
+                <button id="join-btn">Join</button>
+            </div>
+        </main>
+        <script>
+            const ws = new WebSocket(((location.protocol==="http:") ? "ws://": "wss://")+location.host+"/ws");
+            function send(payload) {
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify(payload));
+                }
+            }
+            ws.onopen = () => {
+                let id = localStorage.getItem("quiz-app-client-id") ?? crypto.randomUUID();
+                localStorage.setItem("quiz-app-client-id", id);
+                send({type: "id", id});
+            };
+        </script>
     </body>
-    <script>
-        const ws = new WebSocket(((location.protocol="http:") ? "ws://": "wss://")+location.host+"/ws");
-        function send(payload) {
-            if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify(payload))
-            }
-        }
-        ws.onopen = () => {
-            let id;
-            if (!localStorage.getItem("quiz-app-client-id")){
-                id = crypto.randomUUID();
-            } else {
-                id = localStorage.getItem("quiz-app-client-id");
-            }
-            send({type: "id", id});
-        };
-    </script>
 </html>

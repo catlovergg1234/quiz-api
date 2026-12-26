@@ -6,11 +6,7 @@ const {WebSocketServer, WebSocket} = require("ws");
 const ROOT = path.join(__dirname, "public");
 
 app.get("/", (req, res) => {
-    if (req.query.roomId) {
-        res.send(path.join(ROOT, "game.html"));
-    } else {
-        res.send(path.join(ROOT, "index.html"));
-    }
+    res.sendFile(path.join(ROOT, "index.html"));
 });
 
 const server = app.listen(process.env.PORT || 3000);
