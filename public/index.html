@@ -4,9 +4,25 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Quiz App</title>
+        <style>
+            #toast {
+                position: fixed;
+                text-align: center;
+                background-color: rgb(255, 100, 100);
+                border: 1px solid red;
+                border-radius: 10px;
+                width: 300px;
+                height: 50px;
+                top: 100vh;
+                transition: top 0.3s ease-out;
+            }
+            #toast.show {
+                top: calc(100vh - 70px);
+            }
+        </style>
     </head>
     <body>
-        <main>
+        <main id="main">
             <h1>Quiz App</h1>
             <p>Multiplayer Quiz Rooms</p>
             <button id="create">Create room</button>
@@ -15,8 +31,43 @@
                 <button id="join-btn">Join</button>
             </div>
         </main>
+        <div id="lobby" hidden>
+
+        </div>
+        <div id="toast"></div>
         <script>
+            const id = document.getElementById.bind(document);
+            const query = document.querySelector.bind(document);
+            const text = document.createTextNode.bind(document);
+            const pages = ["main", "lobby"];
+            function toast(notif) {
+                const t = id("toast");
+                t.textContent = notif;
+                t.classList.toggle("show");
+                setTimeout(() => {
+                    t.classList.toggle("show");
+                }, 3000);
+            }
+            function switchPage(page) {
+                for (const p of pages) {
+                    id(p).setAttribute("hidden", "")
+                }
+                id(page).removeAttribute("hidden");
+            }
             const ws = new WebSocket(((location.protocol==="http:") ? "ws://": "wss://")+location.host+"/ws");
+            const p = new URLSearchParams(window.location.search).get("roomId");
+            function join(room_id) {
+                if (ws.readyState == WebSocket.OPEN) {
+                    id("join-btn").disabled=true;
+                    switchPage("lobby");
+                    
+                } else {
+                    toast("Not connected yet, try again later.");
+                }
+            }
+            if (p) {
+                join(p);
+            }
             function send(payload) {
                 if (ws.readyState === WebSocket.OPEN) {
                     ws.send(JSON.stringify(payload));
