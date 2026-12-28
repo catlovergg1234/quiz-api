@@ -100,11 +100,12 @@ wss.on("connection", ws => {
         }
         if (msg.type === "leave") {
             if (Object.hasOwn(rooms, msg.id)) {
-                if (ws === rooms[msg.id].host) {
-                    rooms[msg.id].host = rooms[msg.id].players.keys()[1] ?? undefined;
-                }
-                broadcast({type:"leave", username:rooms[msg.id].players.get(ws)}, rooms[msg.id].players.keys()); // So people cant send fake leave messages.
+                const username = rooms[msg.id].players.get(ws);
                 rooms[msg.id].players.delete(ws);
+                if (ws === rooms[msg.id].host) {
+                    rooms[msg.id].host = rooms[msg.id].players.keys().next().value ?? undefined;
+                }
+                broadcast({type:"leave", username}, rooms[msg.id].players.keys());
             }
         }
         if (msg.type === "answer") {
@@ -115,11 +116,11 @@ wss.on("connection", ws => {
     });
     ws.on("close", () => {
         for (const room of Object.values(rooms)) {
-            if (ws === room.host) {
-                rooms[msg.id].host = rooms[msg.id].players.keys()[1] ?? undefined;
-            }
             if (room.players.has(ws)) {
                 room.players.delete(ws);
+            }
+            if (ws === room.host) {
+                room.host = room.players.keys().next().value ?? undefined;
             }
         }
     });
