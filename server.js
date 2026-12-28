@@ -44,8 +44,6 @@ wss.on("connection", ws => {
                 let room = {};
                 room.state = "lobby";
                 room.players = new Map();
-                room.players.set(ws, msg.username)
-                room.host = ws;
                 room.set_id = msg.set_id;
                 const id = generate_id(rooms);
                 rooms[id] = room;
@@ -57,7 +55,7 @@ wss.on("connection", ws => {
         if (!rooms[msg.id]) return;
         if (msg.type==="join") {
             if (Object.hasOwn(rooms, msg.id)) {
-                if (ws.id === rooms[msg.id].host) {
+                if (rooms[msg.id].players.size === 0) {
                     rooms[msg.id].host = ws;
                 }
                 rooms[msg.id].players.set(ws, msg.username);
@@ -102,6 +100,9 @@ wss.on("connection", ws => {
         }
         if (msg.type === "leave") {
             if (Object.hasOwn(rooms, msg.id)) {
+                if (ws === rooms[msg.id].host) {
+                    rooms[msg.id].host = rooms[msg.id].players.keys()[1] ?? undefined;
+                }
                 broadcast({type:"leave", username:rooms[msg.id].players.get(ws)}, rooms[msg.id].players.keys()); // So people cant send fake leave messages.
                 rooms[msg.id].players.delete(ws);
             }
@@ -115,7 +116,7 @@ wss.on("connection", ws => {
     ws.on("close", () => {
         for (const room of Object.values(rooms)) {
             if (ws === room.host) {
-                room.host = ws.id;
+                rooms[msg.id].host = rooms[msg.id].players.keys()[1] ?? undefined;
             }
             if (room.players.has(ws)) {
                 room.players.delete(ws);
