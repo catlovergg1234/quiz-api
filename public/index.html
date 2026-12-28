@@ -5,6 +5,23 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Quiz App</title>
         <style>
+            body {
+                margin: 0;
+                padding: 0;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            main {
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                justify-content: center;
+                align-items: center;
+            }
             #toast {
                 position: fixed;
                 text-align: center;
@@ -19,16 +36,37 @@
             #toast.show {
                 top: calc(100vh - 70px);
             }
+            #forms-container {
+                display: flex;
+                flex-direction: row;
+                gap: 10px;
+            }
+            form {
+                display: flex;
+                gap: 10px;
+                flex-direction: column;
+                border: 1px solid #ddd;
+                background-color: rgb(238,239,240);
+                box-shadow: 1px;
+                border-radius: 5px;
+                min-height: 50px;
+                padding: 10px;
+            }
         </style>
     </head>
     <body>
         <main id="main">
             <h1>Quiz App</h1>
             <p>Multiplayer Quiz Rooms</p>
-            <button id="create">Create room</button>
-            <div id="join">
-                <input type="text" id="text">
-                <button id="join-btn">Join</button>
+            <div id="forms-container">
+                <form id="create-form">
+                    Set id: <input type="number" required id="set-id">
+                    <button id="create" type="submit">Create room</button>
+                </form>
+                <form id="join">
+                    Room id: <input type="number" placeholder="XXXXXX" required>
+                    <button id="join-btn" type="submit">Join</button>
+                </form>
             </div>
         </main>
         <div id="lobby" hidden>
@@ -39,7 +77,7 @@
             const id = document.getElementById.bind(document);
             const query = document.querySelector.bind(document);
             const text = document.createTextNode.bind(document);
-            const pages = ["main", "lobby"];
+            const pages = ["main", "lobby", "create-screen"];
             function toast(notif) {
                 const t = id("toast");
                 t.textContent = notif;
@@ -60,18 +98,33 @@
                 if (ws.readyState == WebSocket.OPEN) {
                     id("join-btn").disabled=true;
                     switchPage("lobby");
-                    
+                    id("join-btn").disabled=false;
                 } else {
                     toast("Not connected yet, try again later.");
                 }
             }
-            if (p) {
-                join(p);
-            }
             function send(payload) {
                 if (ws.readyState === WebSocket.OPEN) {
                     ws.send(JSON.stringify(payload));
+                } else {
+                    toast("Not connected yet, try again later.");
                 }
+            }
+            create=id("create-form");
+            create.addEventListener("submit", e => {
+                e.preventDefault();
+                send({type: "create", set_id: id("set-id").value});
+                ws.onmessage = d => {
+                    const msg = JSON.parse(d.data)
+                    if (msg.result === "success") {
+                        join(msg.id);
+                    } else {
+                        toast("Bir hata oluştu.");
+                    }
+                };
+            });
+            if (p) {
+                join(p);
             }
             ws.onopen = () => {
                 let id = localStorage.getItem("quiz-app-client-id") ?? crypto.randomUUID();
