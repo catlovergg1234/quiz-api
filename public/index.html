@@ -77,7 +77,7 @@
             const id = document.getElementById.bind(document);
             const query = document.querySelector.bind(document);
             const text = document.createTextNode.bind(document);
-            const pages = ["main", "lobby", "create-screen"];
+            const pages = ["main", "lobby"];
             function toast(notif) {
                 const t = id("toast");
                 t.textContent = notif;
@@ -110,7 +110,7 @@
                     toast("Not connected yet, try again later.");
                 }
             }
-            create=id("create-form");
+            const create=id("create-form");
             create.addEventListener("submit", e => {
                 e.preventDefault();
                 send({type: "create", set_id: id("set-id").value});
@@ -119,14 +119,15 @@
                     if (msg.result === "success") {
                         join(msg.id);
                     } else {
-                        toast("Bir hata oluştu.");
+                        toast("An error occured.");
                     }
                 };
             });
-            if (p) {
-                join(p);
-            }
+            
             ws.onopen = () => {
+                if (p) {
+                    join(p);
+                }
                 let id = localStorage.getItem("quiz-app-client-id") ?? crypto.randomUUID();
                 localStorage.setItem("quiz-app-client-id", id);
                 send({type: "id", id});

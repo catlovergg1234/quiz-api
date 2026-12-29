@@ -60,6 +60,9 @@ wss.on("connection", ws => {
                 }
                 rooms[msg.id].players.set(ws, msg.username);
                 broadcast({type:"join", username:msg.username}, rooms[msg.id].players.keys());
+                send({"result": success, people: rooms[msg.id].players.values()})
+            } else {
+                send({result: "failed"});
             }
         }
         if (msg.type === "start") {
